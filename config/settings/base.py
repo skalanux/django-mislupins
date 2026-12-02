@@ -111,11 +111,17 @@ MAILERS = {
     }
 }
 if "smtp" in _MAILER_BACKEND:
-    MAILERS["default"]["OPTIONS"] = {
+    smtp_options = {
         "host": env("EMAIL_HOST", default="127.0.0.1"),
         "port": env.int("EMAIL_PORT", default=1026),
         "use_tls": env.bool("EMAIL_USE_TLS", default=False),
+        "use_ssl": env.bool("EMAIL_USE_SSL", default=False),
     }
+    email_user = env("EMAIL_HOST_USER", default="")
+    if email_user:
+        smtp_options["username"] = email_user
+        smtp_options["password"] = env("EMAIL_HOST_PASSWORD", default="")
+    MAILERS["default"]["OPTIONS"] = smtp_options
 DEFAULT_FROM_EMAIL = env(
     "DEFAULT_FROM_EMAIL", default="Mis Lupins <no-reply@mislupins.local>"
 )

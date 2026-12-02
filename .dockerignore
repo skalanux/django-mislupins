@@ -6,6 +6,7 @@ node_modules
 staticfiles
 media
 data/legacy
+data/backups
 __pycache__
 *.pyc
 .pytest_cache

@@ -13,6 +13,7 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
+SECURE_REDIRECT_EXEMPT = [r"^health/$"]
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=31536000)
@@ -33,13 +34,19 @@ STORAGES = {
 _MAILER_BACKEND = env(
     "EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend"
 )
+smtp_options = {
+    "host": env("EMAIL_HOST", default="127.0.0.1"),
+    "port": env.int("EMAIL_PORT", default=587),
+    "use_tls": env.bool("EMAIL_USE_TLS", default=True),
+    "use_ssl": env.bool("EMAIL_USE_SSL", default=False),
+}
+email_user = env("EMAIL_HOST_USER", default="")
+if email_user:
+    smtp_options["username"] = email_user
+    smtp_options["password"] = env("EMAIL_HOST_PASSWORD", default="")
 MAILERS = {
     "default": {
         "BACKEND": _MAILER_BACKEND,
-        "OPTIONS": {
-            "host": env("EMAIL_HOST", default="127.0.0.1"),
-            "port": env.int("EMAIL_PORT", default=1026),
-            "use_tls": env.bool("EMAIL_USE_TLS", default=False),
-        },
+        "OPTIONS": smtp_options,
     }
 }

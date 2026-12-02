@@ -34,4 +34,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"
 
-CMD ["sh", "-c", "uv run python manage.py migrate --settings=config.settings.prod && uv run python manage.py collectstatic --noinput --settings=config.settings.prod && uv run gunicorn config.wsgi:application --bind 0.0.0.0:8000"]
+CMD ["sh", "-c", "uv run --no-sync python manage.py migrate --settings=config.settings.prod && uv run --no-sync python manage.py collectstatic --noinput --settings=config.settings.prod && uv run --no-sync gunicorn config.wsgi:application --bind 0.0.0.0:8000"]

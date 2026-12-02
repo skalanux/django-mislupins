@@ -150,6 +150,16 @@ uv run python manage.py import_legacy --mysql-url "mysql://..." \
   --covers-source ../mislupin/app/tapas --commit
 ```
 
+## Deploy en Dokploy
+
+El compose de producción es [`compose.prod.yml`](compose.prod.yml). El runbook completo, con importación de la base, tapas, backups y troubleshooting, está en [`docs/deployment.md`](docs/deployment.md).
+
+Los artefactos de importación se generan en `data/backups/` y no se versionan:
+
+- `mislupins_legacy-data.dump`: datos de la app para restaurar después de migrar.
+- `mislupins_legacy-full.dump`: backup completo de PostgreSQL.
+- `covers.tar.gz`: las 421 tapas + `sintapa.gif`.
+
 ## Decisiones
 
 Las principales están documentadas en [`docs/adr/`](docs/adr/):
