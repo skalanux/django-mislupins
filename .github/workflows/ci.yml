@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: mislupins
+          POSTGRES_USER: mislupins
+          POSTGRES_PASSWORD: mislupins
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mislupins -d mislupins"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://mislupins:mislupins@127.0.0.1:5432/mislupins
+      DJANGO_SECRET_KEY: ci-secret-key-not-for-production-0123456789abcdef
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar Python
+        run: uv sync --frozen
+
+      - name: Instalar Node
+        run: npm ci
+
+      - name: Compilar assets
+        run: npm run build
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Migrar
+        run: uv run python manage.py migrate
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Chequeo de producción
+        run: uv run python manage.py check --deploy --settings=config.settings.prod

@@ -1,0 +1,67 @@
+# Roadmap
+
+## Fase 0 · Base
+
+- [x] Proyecto Django 6.1 con `uv`.
+- [x] Settings separados base/dev/prod.
+- [x] PostgreSQL en Compose.
+- [x] Tailwind, HTMX y Alpine self-hosted.
+- [x] Usuario custom `Collector`.
+- [x] Login, logout, registro con aprobación y reset de contraseña.
+- [x] Admin con acción de aprobación.
+- [x] Catálogo, búsquedas y detalle de número.
+- [x] Colección con grilla histórica, toggle HTMX y estadísticas.
+- [x] Tests iniciales y CI.
+
+## Fase 1 · Datos reales
+
+- [ ] Comando `import_legacy` idempotente.
+- [ ] Levantar MySQL 5.5 y exportar las tablas.
+- [ ] Convertir latin1 → UTF-8.
+- [ ] Importar 499 números, personajes, historietas y planitos.
+- [ ] Importar coleccionistas y sus colecciones.
+- [ ] Hashear contraseñas y marcar `must_change_password`.
+- [ ] Copiar tapas a `static/covers/` (421 numeradas + `sintapa.gif`).
+- [ ] Reporte de validación: conteos, duplicados, huérfanos y fechas.
+
+## Fase 2 · Catálogo completo
+
+- [ ] Fechas de publicación reales.
+- [ ] Búsqueda con `pg_trgm` + `unaccent`.
+- [ ] Índices GIN y pruebas de `EXPLAIN`.
+- [ ] Contenido completo de cada número.
+- [ ] Metadatos SEO, sitemap y redirects desde las URLs PHP.
+
+## Fase 3 · Cuentas
+
+- [ ] Verificación de email al registrarse.
+- [ ] `django-axes` para rate limit de login.
+- [ ] Cambio de contraseña y de email.
+- [ ] Perfil público del coleccionista.
+- [ ] Visibilidad de la colección (`show_collection`).
+- [ ] 2FA opcional (TOTP).
+
+## Fase 4 · Comunidad y canjes
+
+- [ ] Directorio de lupinautas.
+- [ ] Vista de canjes: repetidas de uno que le faltan al otro.
+- [ ] Contacto sin exponer emails (formulario o relay).
+- [ ] Exportar e imprimir colección.
+- [ ] Notificaciones por email.
+
+## Fase 5 · Producción
+
+- [ ] Imagen Docker de producción.
+- [ ] Caddy/Nginx con TLS y estáticos.
+- [ ] Backups de PostgreSQL y tapas.
+- [ ] Healthchecks y monitoreo.
+- [ ] Restauración de backup probada.
+- [ ] `manage.py check --deploy` limpio.
+
+## Fase 6 · Calidad
+
+- [ ] Playwright para login, búsqueda y toggle.
+- [ ] Accesibilidad: foco, teclado, contraste y estados no solo por color.
+- [ ] Responsive de la grilla en pantallas chicas.
+- [ ] Cobertura mínima de servicios y ETL.
+- [ ] Documentación de operación.

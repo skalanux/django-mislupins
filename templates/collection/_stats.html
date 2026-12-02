@@ -1,0 +1,18 @@
+<div id="collection-stats" {% if oob %}hx-swap-oob="true"{% endif %} class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+  <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">En tu colección</p>
+    <p class="mt-1 text-2xl font-black text-stone-900">{{ stats.in_possession }} <span class="text-sm font-semibold text-stone-400">/ {{ stats.total }}</span></p>
+  </div>
+  <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Faltantes</p>
+    <p class="mt-1 text-2xl font-black text-ml-missing">{{ stats.missing }}</p>
+  </div>
+  <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Repetidas</p>
+    <p class="mt-1 text-2xl font-black text-ml-duplicated">{{ stats.duplicated }}</p>
+  </div>
+  <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Completado</p>
+    <p class="mt-1 text-2xl font-black text-ml-owned">{{ stats.percent }}%</p>
+  </div>
+</div>

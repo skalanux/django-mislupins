@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Números · Mis Lupins{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-black text-stone-900">Números de Lúpin</h1>
+    <p class="mt-1 text-stone-500">Del 1 al 499, con su contenido y su historia de colección.</p>
+  </div>
+  <a href="{% url 'catalog:planitos' %}" class="btn btn-secondary">Buscar planitos</a>
+</div>
+
+<div class="mt-6 grid grid-cols-6 gap-2 sm:grid-cols-10 md:grid-cols-12">
+  {% for issue in issues %}
+    <a
+      href="{% url 'catalog:issue_detail' issue.number %}"
+      class="flex aspect-square items-center justify-center rounded-lg border border-stone-200 bg-white text-xs font-bold text-stone-700 shadow-sm transition hover:border-ml-red hover:text-ml-red"
+    >{{ issue.number }}</a>
+  {% empty %}
+    <p class="col-span-full rounded-xl border border-dashed border-stone-300 p-6 text-stone-500">
+      Todavía no hay números cargados. Corré <code class="rounded bg-stone-100 px-1">python manage.py seed_demo</code>.
+    </p>
+  {% endfor %}
+</div>
+
+{% include "partials/pagination.html" %}
+{% endblock %}

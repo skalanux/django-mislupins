@@ -1,0 +1,27 @@
+name: django-mislupins
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mislupins
+      POSTGRES_USER: mislupins
+      POSTGRES_PASSWORD: mislupins
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mislupins -d mislupins"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8026:8025" # interfaz web
+      - "1026:1025" # SMTP
+
+volumes:
+  pgdata:

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Mi colección · Mis Lupins{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-black text-stone-900">Mi colección</h1>
+    <p class="mt-1 text-stone-500">
+      Hacé clic en un número para cambiar su estado: faltante → existente → repetida → faltante.
+    </p>
+  </div>
+  <a href="{% url 'catalog:issue_list' %}" class="btn btn-secondary">Ver catálogo</a>
+</div>
+
+{% include "collection/_stats.html" %}
+
+<div class="mt-5 flex flex-wrap gap-4 text-sm text-stone-600">
+  <span class="flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-ml-missing"></span>Faltante</span>
+  <span class="flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-ml-owned"></span>Existente</span>
+  <span class="flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-ml-duplicated"></span>Repetida</span>
+</div>
+
+<div class="mt-6 overflow-x-auto rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+  <div class="min-w-[760px]">
+    {% for year in years %}
+      {% if year.year == 1966 %}
+        <div class="mb-4">
+          <div class="mb-2 flex items-center gap-3">
+            <span class="w-14 text-right text-xs font-bold text-stone-500">1966</span>
+            <span class="text-xs text-stone-400">Primer año · {{ year.cells|length }} números</span>
+          </div>
+          <div class="grid items-center gap-1" style="grid-template-columns: 3.5rem repeat({{ year.columns }}, minmax(0, 1fr));">
+            <span></span>
+            {% for cell in year.cells %}
+              {% if cell %}
+                {% include "collection/_cell.html" with issue=cell.issue item=cell.item %}
+              {% else %}
+                <span class="aspect-square"></span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <div class="grid items-center gap-1 border-b border-stone-100 pb-2 text-[10px] font-bold uppercase tracking-wide text-stone-400" style="grid-template-columns: 3.5rem repeat(12, minmax(0, 1fr));">
+      <span></span>
+      <span class="text-center">Ene</span>
+      <span class="text-center">Feb</span>
+      <span class="text-center">Mar</span>
+      <span class="text-center">Abr</span>
+      <span class="text-center">May</span>
+      <span class="text-center">Jun</span>
+      <span class="text-center">Jul</span>
+      <span class="text-center">Ago</span>
+      <span class="text-center">Sep</span>
+      <span class="text-center">Oct</span>
+      <span class="text-center">Nov</span>
+      <span class="text-center">Dic</span>
+    </div>
+
+    {% for year in years %}
+      {% if year.year != 1966 %}
+        <div class="mt-1 grid items-center gap-1" style="grid-template-columns: 3.5rem repeat(12, minmax(0, 1fr));">
+          <span class="text-right text-xs font-bold text-stone-500">{{ year.year }}</span>
+          {% for cell in year.cells %}
+            {% if cell %}
+              {% include "collection/_cell.html" with issue=cell.issue item=cell.item %}
+            {% else %}
+              <span class="aspect-square rounded-full bg-stone-50"></span>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

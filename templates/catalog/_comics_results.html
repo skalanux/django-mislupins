@@ -1,0 +1,24 @@
+{% if q or character_id %}
+  {% if results %}
+    <p class="text-sm text-stone-500">{{ results|length }} coincidencia{{ results|length|pluralize:"s" }}.</p>
+    <ul class="mt-3 divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white shadow-sm">
+      {% for comic in results %}
+        <li class="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div>
+            <p class="font-semibold text-stone-900">{{ comic.title }}</p>
+            <p class="text-sm text-stone-500">{{ comic.character.name }}{% if comic.description %} · {{ comic.description }}{% endif %}</p>
+          </div>
+          <a class="btn btn-secondary" href="{% url 'catalog:issue_detail' comic.issue.number %}">
+            Número {{ comic.issue.number }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="rounded-xl border border-dashed border-stone-300 p-6 text-stone-500">
+      No encontramos historietas con esos filtros.
+    </div>
+  {% endif %}
+{% else %}
+  <p class="text-sm text-stone-400">Elegí un personaje o escribí un título para empezar.</p>
+{% endif %}

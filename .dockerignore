@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+.venv
+node_modules
+staticfiles
+media
+data/legacy
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.gitignore
+README.md
+docs
+tests

@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@source "../../templates";
+@source "../../apps";
+
+@theme {
+  --color-ml-red: #b71c1c;
+  --color-ml-missing: #d32f2f;
+  --color-ml-owned: #388e3c;
+  --color-ml-duplicated: #2b5c91;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="search"],
+  input[type="url"],
+  input[type="number"],
+  select,
+  textarea {
+    @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 shadow-sm outline-none transition focus:border-ml-red focus:ring-2 focus:ring-ml-red/20;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-stone-400;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition;
+  }
+
+  .btn-primary {
+    @apply bg-ml-red text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-ml-red focus:ring-offset-2;
+  }
+
+  .btn-secondary {
+    @apply border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-300 focus:ring-offset-2;
+  }
+
+  .htmx-indicator {
+    @apply hidden;
+  }
+
+  .htmx-request .htmx-indicator,
+  .htmx-request.htmx-indicator {
+    @apply block;
+  }
+}

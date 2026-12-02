@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar planitos · Mis Lupins{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+  <h1 class="text-3xl font-black text-stone-900">Buscar planitos</h1>
+  <p class="mt-1 text-stone-500">
+    Escribí una descripción y te decimos en qué número aparece.
+  </p>
+
+  <form
+    class="mt-6"
+    hx-get="{% url 'catalog:planitos' %}"
+    hx-target="#planitos-results"
+    hx-trigger="input changed delay:300ms, search"
+    hx-indicator="#planitos-loading"
+  >
+    <label for="planito-q" class="sr-only">Buscar planitos</label>
+    <input
+      id="planito-q"
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="Ej: radio, mosquitero, pulqui…"
+      autocomplete="off"
+      autofocus
+    >
+    <p id="planitos-loading" class="htmx-indicator mt-2 text-sm text-stone-400">Buscando…</p>
+  </form>
+
+  <div id="planitos-results" class="mt-6">
+    {% include "catalog/_planitos_results.html" %}
+  </div>
+</div>
+{% endblock %}

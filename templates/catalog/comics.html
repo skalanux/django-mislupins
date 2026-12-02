@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar historietas · Mis Lupins{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+  <h1 class="text-3xl font-black text-stone-900">Buscar historietas</h1>
+  <p class="mt-1 text-stone-500">Filtrá por personaje y por título.</p>
+
+  <form
+    id="comic-search"
+    class="mt-6 grid gap-3 sm:grid-cols-[1fr_2fr]"
+    hx-get="{% url 'catalog:comics' %}"
+    hx-target="#comic-results"
+    hx-trigger="change, input changed delay:300ms"
+    hx-indicator="#comic-loading"
+  >
+    <div>
+      <label for="character" class="mb-1 block text-sm font-semibold text-stone-700">Personaje</label>
+      <select id="character" name="character">
+        <option value="">Todos</option>
+        {% for character in characters %}
+          <option value="{{ character.id }}" {% if character_id == character.id|stringformat:"s" %}selected{% endif %}>{{ character.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="comic-q" class="mb-1 block text-sm font-semibold text-stone-700">Título</label>
+      <input id="comic-q" type="search" name="q" value="{{ q }}" placeholder="Ej: el globo, la máquina…" autocomplete="off">
+    </div>
+    <p id="comic-loading" class="htmx-indicator text-sm text-stone-400 sm:col-span-2">Buscando…</p>
+  </form>
+
+  <div id="comic-results" class="mt-6">
+    {% include "catalog/_comics_results.html" %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta · Mis Lupins{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-lg">
+  <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+    <h1 class="text-2xl font-black text-stone-900">Crear cuenta</h1>
+    <p class="mt-1 text-sm text-stone-500">
+      Las cuentas nuevas quedan pendientes hasta que un administrador las apruebe.
+      Es una comunidad chica y queremos mantenerla limpia.
+    </p>
+
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button type="submit" class="btn btn-primary w-full">Solicitar cuenta</button>
+    </form>
+
+    <p class="mt-5 text-sm text-stone-500">
+      ¿Ya tenés cuenta?
+      <a class="font-semibold text-ml-red hover:underline" href="{% url 'accounts:login' %}">Ingresá</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

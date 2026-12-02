@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Número {{ issue.number }} · Mis Lupins{% endblock %}
+{% block description %}Planitos e historietas del número {{ issue.number }} de Lúpin.{% endblock %}
+
+{% block content %}
+<nav class="text-sm text-stone-500">
+  <a class="hover:text-ml-red" href="{% url 'catalog:issue_list' %}">Números</a>
+  <span class="mx-2">/</span>
+  <span class="font-semibold text-stone-700">{{ issue.number }}</span>
+</nav>
+
+<div class="mt-4 grid gap-8 lg:grid-cols-[280px_1fr]">
+  <aside>
+    <div class="overflow-hidden rounded-xl border border-stone-200 bg-white p-2 shadow-sm">
+      <img
+        src="{% static issue.cover_static %}"
+        alt="Tapa del número {{ issue.number }}"
+        class="h-auto w-full rounded-lg"
+        onerror="this.onerror=null;this.src='{% static 'covers/sintapa.gif' %}'"
+      >
+    </div>
+    <dl class="mt-4 space-y-3 rounded-xl border border-stone-200 bg-white p-4 text-sm shadow-sm">
+      <div class="flex justify-between gap-3">
+        <dt class="text-stone-500">Número</dt>
+        <dd class="font-bold text-stone-900">{{ issue.number }}</dd>
+      </div>
+      <div class="flex justify-between gap-3">
+        <dt class="text-stone-500">Publicación</dt>
+        <dd class="font-semibold text-stone-700">
+          {% if issue.publication_date %}{{ issue.publication_date|date:"j/m/Y" }}{% else %}Sin fecha{% endif %}
+        </dd>
+      </div>
+    </dl>
+  </aside>
+
+  <div class="space-y-6">
+    <header>
+      <p class="text-sm font-bold uppercase tracking-[0.18em] text-ml-red">Revista Lúpin</p>
+      <h1 class="mt-1 text-3xl font-black text-stone-900">Número {{ issue.number }}</h1>
+    </header>
+
+    <section class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-bold text-stone-900">Planitos y notas</h2>
+      {% if schematics %}
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {% for schematic in schematics %}
+            <li class="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700">{{ schematic.description }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-2 text-sm text-stone-500">Todavía no hay planitos cargados para este número.</p>
+      {% endif %}
+    </section>
+
+    <section class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-bold text-stone-900">Historietas</h2>
+      {% if comics %}
+        <ul class="mt-3 divide-y divide-stone-100">
+          {% for comic in comics %}
+            <li class="py-3 first:pt-0 last:pb-0">
+              <p class="font-semibold text-stone-900">{{ comic.title }}</p>
+              <p class="text-sm text-stone-500">{{ comic.character.name }}{% if comic.description %} · {{ comic.description }}{% endif %}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-2 text-sm text-stone-500">Todavía no hay historietas cargadas para este número.</p>
+      {% endif %}
+    </section>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-stone-900">La tienen repetida</h2>
+        {% if owners %}
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {% for collector in owners %}
+              <li class="rounded-full bg-ml-duplicated/10 px-3 py-1 text-sm font-semibold text-ml-duplicated">{{ collector.username }}</li>
+            {% endfor %}
+          </ul>
+          <p class="mt-3 text-xs text-stone-500">Podés contactarlos para canjear.</p>
+        {% else %}
+          <p class="mt-2 text-sm text-stone-500">Nadie la registró como repetida todavía.</p>
+        {% endif %}
+      </section>
+
+      <section class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-stone-900">Les falta</h2>
+        {% if seekers %}
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {% for collector in seekers %}
+              <li class="rounded-full bg-ml-missing/10 px-3 py-1 text-sm font-semibold text-ml-missing">{{ collector.username }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="mt-2 text-sm text-stone-500">No hay coleccionistas activos a los que les falte este número.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
