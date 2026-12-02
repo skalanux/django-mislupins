@@ -1,7 +1,11 @@
 import pytest
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from apps.catalog.models import Character, Comic, Issue, Schematic
+from apps.collection.models import CollectionItem
+
+Collector = get_user_model()
 
 
 @pytest.fixture
@@ -82,3 +86,50 @@ def test_issue_detail_orders_comics_by_position(client, db):
     response = client.get(reverse("catalog:issue_detail", args=[issue.number]))
     content = response.content.decode()
     assert content.index("Primera") < content.index("Segunda")
+
+
+@pytest.mark.django_db
+def test_issue_detail_hides_collections_from_anonymous(client):
+    issue = Issue.objects.create(number=4)
+    owner = Collector.objects.create_user(
+        username="duenio", email="duenio@example.com", password="secret1234"
+    )
+    CollectionItem.objects.create(
+        collector=owner,
+        issue=issue,
+        state=CollectionItem.State.DUPLICATED,
+    )
+
+    response = client.get(reverse("catalog:issue_detail", args=[issue.number]))
+    content = response.content.decode()
+    assert "duenio" not in content
+    assert "Ingresá" in content
+
+
+@pytest.mark.django_db
+def test_issue_detail_filters_hidden_collections(client):
+    issue = Issue.objects.create(number=5)
+    viewer = Collector.objects.create_user(
+        username="viewer", email="viewer@example.com", password="secret1234"
+    )
+    visible = Collector.objects.create_user(
+        username="visible", email="visible@example.com", password="secret1234"
+    )
+    hidden = Collector.objects.create_user(
+        username="oculto",
+        email="oculto@example.com",
+        password="secret1234",
+        show_collection=False,
+    )
+    for collector in (visible, hidden):
+        CollectionItem.objects.create(
+            collector=collector,
+            issue=issue,
+            state=CollectionItem.State.DUPLICATED,
+        )
+
+    client.force_login(viewer)
+    response = client.get(reverse("catalog:issue_detail", args=[issue.number]))
+    content = response.content.decode()
+    assert "visible" in content
+    assert "oculto" not in content

@@ -29,24 +29,31 @@ class IssueDetailView(DetailView):
         held_states = [CollectionItem.State.OWNED, CollectionItem.State.DUPLICATED]
         context["comics"] = issue.comics.select_related("character")
         context["schematics"] = issue.schematics.all()
-        context["owners"] = (
-            Collector.objects.filter(
+        context["can_view_collections"] = self.request.user.is_authenticated
+        if self.request.user.is_authenticated:
+            visible_collectors = Collector.objects.filter(
                 is_active=True,
-                collection_items__issue=issue,
-                collection_items__state=CollectionItem.State.DUPLICATED,
+                show_collection=True,
             )
-            .distinct()
-            .order_by("username")
-        )
-        context["seekers"] = (
-            Collector.objects.filter(is_active=True)
-            .exclude(
-                collection_items__issue=issue,
-                collection_items__state__in=held_states,
+            context["owners"] = (
+                visible_collectors.filter(
+                    collection_items__issue=issue,
+                    collection_items__state=CollectionItem.State.DUPLICATED,
+                )
+                .distinct()
+                .order_by("username")
             )
-            .distinct()
-            .order_by("username")
-        )
+            context["seekers"] = (
+                visible_collectors.exclude(
+                    collection_items__issue=issue,
+                    collection_items__state__in=held_states,
+                )
+                .distinct()
+                .order_by("username")
+            )
+        else:
+            context["owners"] = Collector.objects.none()
+            context["seekers"] = Collector.objects.none()
         return context
 
 
