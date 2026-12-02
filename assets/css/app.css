@@ -57,4 +57,16 @@
   .htmx-request.htmx-indicator {
     @apply block;
   }
+
+  .cell-matrix {
+    @apply rounded-sm text-[8px];
+  }
+
+  .cell-year {
+    @apply rounded-lg text-xs sm:text-sm;
+  }
+
+  .cell-decade {
+    @apply rounded-[2px] text-[8px];
+  }
 }

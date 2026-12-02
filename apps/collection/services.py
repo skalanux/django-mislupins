@@ -51,8 +51,39 @@ def build_collection_years(issues, items_by_issue):
                     "item": items_by_issue.get(issue.number),
                 }
             columns = 12
-        years.append({"year": year, "cells": cells, "columns": columns})
+        in_possession = sum(
+            1 for issue in year_issues if issue.number in items_by_issue
+        )
+        years.append(
+            {
+                "year": year,
+                "cells": cells,
+                "columns": columns,
+                "issue_count": len(year_issues),
+                "in_possession": in_possession,
+                "decade": (year // 10) * 10,
+            }
+        )
     return years
+
+
+def build_decades(years):
+    """Agrupa las filas de años por década para la variante C."""
+    decades = []
+    for year in years:
+        if not decades or decades[-1]["decade"] != year["decade"]:
+            decades.append({"decade": year["decade"], "years": []})
+        decades[-1]["years"].append(year)
+
+    for decade in decades:
+        first = decade["years"][0]["year"]
+        last = decade["years"][-1]["year"]
+        decade["label"] = f"{first}–{last}"
+        decade["issue_count"] = sum(year["issue_count"] for year in decade["years"])
+        decade["in_possession"] = sum(
+            year["in_possession"] for year in decade["years"]
+        )
+    return decades
 
 
 def collection_stats(collector) -> CollectionStats:

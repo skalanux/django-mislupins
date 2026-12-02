@@ -1,11 +1,11 @@
 <button
   id="issue-{{ issue.number }}"
   type="button"
-  hx-post="{% url 'collection:toggle' issue.number %}"
+  hx-post="{% url 'collection:toggle' issue.number %}?variant={{ variant|default:'A' }}"
   hx-target="this"
   hx-swap="outerHTML"
   hx-disabled-elt="this"
-  class="flex aspect-square w-full items-center justify-center rounded-full text-[10px] font-bold text-white transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-1 sm:text-xs {% if item.state == 'owned' %}bg-ml-owned focus:ring-ml-owned{% elif item.state == 'duplicated' %}bg-ml-duplicated focus:ring-ml-duplicated{% else %}bg-ml-missing focus:ring-ml-missing{% endif %}"
+  class="flex aspect-square w-full items-center justify-center font-bold text-white transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-offset-1 {{ cell_class|default:'cell-matrix' }} {% if item.state == 'owned' %}bg-ml-owned focus:ring-ml-owned{% elif item.state == 'duplicated' %}bg-ml-duplicated focus:ring-ml-duplicated{% else %}bg-ml-missing focus:ring-ml-missing{% endif %}"
   title="Número {{ issue.number }} — {% if item.state == 'owned' %}existente{% elif item.state == 'duplicated' %}repetida{% else %}faltante{% endif %}. Clic para cambiar."
   aria-label="Número {{ issue.number }}, {% if item.state == 'owned' %}existente{% elif item.state == 'duplicated' %}repetida{% else %}faltante{% endif %}. Cambiar estado."
 >{{ issue.number }}</button>

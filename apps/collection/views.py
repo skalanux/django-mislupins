@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -7,7 +8,19 @@ from apps.catalog.models import Issue
 from apps.core.decorators import htmx_login_required
 
 from .models import CollectionItem
-from .services import build_collection_years, collection_stats
+from .services import build_collection_years, build_decades, collection_stats
+
+VARIANTS = {
+    "A": {"label": "Matriz histórica", "cell_class": "cell-matrix"},
+    "B": {"label": "Año a año", "cell_class": "cell-year"},
+    "C": {"label": "Décadas", "cell_class": "cell-decade"},
+}
+VARIANT_KEYS = list(VARIANTS)
+
+
+def normalize_variant(value: str | None) -> str:
+    value = (value or "A").upper()
+    return value if value in VARIANTS else "A"
 
 
 class CollectionView(LoginRequiredMixin, TemplateView):
@@ -20,8 +33,35 @@ class CollectionView(LoginRequiredMixin, TemplateView):
             item.issue_id: item
             for item in CollectionItem.objects.filter(collector=self.request.user)
         }
-        context["years"] = build_collection_years(issues, items_by_issue)
-        context["stats"] = collection_stats(self.request.user)
+        years = build_collection_years(issues, items_by_issue)
+        variant = normalize_variant(self.request.GET.get("variant"))
+        selected_year = years[0] if years else None
+
+        if variant == "B" and years:
+            year_param = self.request.GET.get("year")
+            if year_param:
+                try:
+                    selected_year = next(
+                        year for year in years if year["year"] == int(year_param)
+                    )
+                except (StopIteration, ValueError):
+                    pass
+
+        index = VARIANT_KEYS.index(variant)
+        context.update(
+            {
+                "years": years,
+                "decades": build_decades(years),
+                "stats": collection_stats(self.request.user),
+                "variant": variant,
+                "variant_label": VARIANTS[variant]["label"],
+                "cell_class": VARIANTS[variant]["cell_class"],
+                "prev_variant": VARIANT_KEYS[(index - 1) % len(VARIANT_KEYS)],
+                "next_variant": VARIANT_KEYS[(index + 1) % len(VARIANT_KEYS)],
+                "selected_year": selected_year,
+                "show_prototype_switcher": settings.DEBUG,
+            }
+        )
         return context
 
 
@@ -47,6 +87,7 @@ def toggle_issue(request, number: int):
         item = None
 
     if request.htmx:
+        variant = normalize_variant(request.GET.get("variant"))
         return render(
             request,
             "collection/_toggle_response.html",
@@ -54,6 +95,8 @@ def toggle_issue(request, number: int):
                 "issue": issue,
                 "item": item,
                 "stats": collection_stats(request.user),
+                "variant": variant,
+                "cell_class": VARIANTS[variant]["cell_class"],
                 "oob": True,
             },
         )
