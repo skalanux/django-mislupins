@@ -17,8 +17,9 @@ Base funcional en construcción:
 - Colección con grilla histórica 1966–2007, estados y estadísticas.
 - Catálogo de 499 números con tapas, planitos e historietas (datos demo).
 - Admin de Django para aprobar usuarios y editar el catálogo.
+- Comando `import_legacy` idempotente, con dry-run, para migrar la base MySQL original.
 
-Todavía falta la migración real de los datos legacy y el módulo de canjes.
+Falta ejecutar la importación real y construir el módulo de canjes y perfiles.
 
 ## Stack
 
@@ -91,6 +92,7 @@ make assets    # compila Tailwind + JS
 make seed      # carga datos demo
 make migrate   # aplica migraciones
 make check     # django check
+make etl ARGS="--mysql-url mysql://... [--commit]"  # import legacy
 ```
 
 También podés usar `uv run python manage.py ...` directamente.
@@ -132,24 +134,34 @@ La respuesta actualiza la celda y, mediante `hx-swap-oob`, las estadísticas de 
 
 ## Migración legacy
 
-El plan está en [`docs/legacy-migration.md`](docs/legacy-migration.md). Resumen:
+El plan completo está en [`docs/legacy-migration.md`](docs/legacy-migration.md). Resumen de los datos reales:
 
-- Levantar el MySQL 5.5 original con el datadir existente.
-- Exportar con un ETL en Python, no con conversores automáticos.
-- Convertir latin1 → UTF-8.
-- Mapear estados 1/2/3 a faltante/`owned`/`duplicated`.
-- Hashear las contraseñas en la importación y marcar `must_change_password`.
-- Copiar las 421 tapas numeradas y `sintapa.gif`.
+- 24 coleccionistas, 5.609 tenencias, 497 filas de catálogo (faltan 220 y 245), 3.566 historietas, 3.678 planitos y 33 personajes.
+- Los números 220 y 245 se crean como placeholders para no perder 27 tenencias.
+- Los estados legacy se mapean por `id_estado`: 2 → `owned`, 3 → `duplicated`.
+- El encoding es mixto (UTF-8 dentro de columnas latin1); el ETL decodifica valor por valor.
+- Las contraseñas se hashean con Argon2 y no se fuerza cambio.
+- 421 tapas numeradas; 78 números sin tapa usan `sintapa.gif`.
+
+```sh
+uv sync --group etl
+uv run python manage.py import_legacy --mysql-url "mysql://..." --dry-run
+uv run python manage.py import_legacy --mysql-url "mysql://..." \
+  --covers-source ../mislupin/app/tapas --commit
+```
 
 ## Decisiones
 
-Las principales están documentadas en [`docs/decisions.md`](docs/decisions.md):
+Las principales están documentadas en [`docs/adr/`](docs/adr/):
 
 - Django + HTMX + Alpine en lugar de un SPA.
 - Usuario custom y aprobación manual.
 - Faltantes derivados, no almacenados.
 - Tapas como archivos estáticos.
 - Django 6.1, la última versión estable.
+- Passwords legacy hasheadas sin forzar cambio.
+- Colecciones visibles para logueados y contacto por relay.
+- Placeholders 220/245 y email nullable para cuentas legacy incompletas.
 
 ## Testing
 
@@ -157,7 +169,7 @@ Las principales están documentadas en [`docs/decisions.md`](docs/decisions.md):
 make test
 ```
 
-17 tests cubren health, home, catálogo, búsquedas HTMX, registro, login y el ciclo completo del toggle de colección.
+24 tests cubren health, home, catálogo, búsquedas HTMX, registro, login, encoding legacy y el ciclo completo del toggle de colección.
 
 ## Licencia
 

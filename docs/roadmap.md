@@ -15,14 +15,17 @@
 
 ## Fase 1 · Datos reales
 
-- [ ] Comando `import_legacy` idempotente.
-- [ ] Levantar MySQL 5.5 y exportar las tablas.
-- [ ] Convertir latin1 → UTF-8.
-- [ ] Importar 499 números, personajes, historietas y planitos.
-- [ ] Importar coleccionistas y sus colecciones.
-- [ ] Hashear contraseñas y marcar `must_change_password`.
-- [ ] Copiar tapas a `static/covers/` (421 numeradas + `sintapa.gif`).
-- [ ] Reporte de validación: conteos, duplicados, huérfanos y fechas.
+- [x] Comando `import_legacy` idempotente, con dry-run y `--commit`.
+- [x] Levantar MySQL 5.5 sobre una copia del datadir y validar conteos.
+- [x] Decodificación valor por valor (UTF-8 dentro de columnas latin1).
+- [x] Importar 499 números, 33 personajes, 3.566 historietas y 3.678 planitos.
+- [x] Importar 24 coleccionistas y 5.609 tenencias.
+- [x] Hashear contraseñas legacy sin forzar cambio.
+- [x] Crear placeholders 220/245 y preservar sus 27 tenencias.
+- [x] Copiar 421 tapas y usar `sintapa.gif` en las 78 faltantes.
+- [x] Reporte de validación y prueba de idempotencia contra una base temporal.
+- [ ] Ejecutar la importación real sobre la base de producción.
+- [ ] Revisar manualmente los 2 emails inválidos, los 3 personajes truncados y el número 3 sin dueños.
 
 ## Fase 2 · Catálogo completo
 
@@ -51,12 +54,13 @@
 
 ## Fase 5 · Producción
 
-- [ ] Imagen Docker de producción.
+- [x] Imagen Docker de producción.
+- [x] Healthcheck de la aplicación.
+- [x] `manage.py check --deploy` limpio.
 - [ ] Caddy/Nginx con TLS y estáticos.
 - [ ] Backups de PostgreSQL y tapas.
-- [ ] Healthchecks y monitoreo.
+- [ ] Monitoreo y alertas.
 - [ ] Restauración de backup probada.
-- [ ] `manage.py check --deploy` limpio.
 
 ## Fase 6 · Calidad
 

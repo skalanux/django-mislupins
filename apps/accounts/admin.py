@@ -20,7 +20,7 @@ class CollectorAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         (
             "Perfil Mis Lupins",
-            {"fields": ("show_collection", "must_change_password")},
+            {"fields": ("show_collection",)},
         ),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (

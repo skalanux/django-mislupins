@@ -1,4 +1,4 @@
-.PHONY: setup install db migrate seed assets dev test lint format check
+.PHONY: setup install db migrate seed assets dev test lint format check etl
 
 setup: install db migrate seed assets
 
@@ -32,3 +32,6 @@ format:
 
 check:
 	uv run python manage.py check
+
+etl:
+	uv run python manage.py import_legacy $(ARGS)

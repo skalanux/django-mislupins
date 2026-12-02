@@ -5,12 +5,7 @@ from django.db import models
 class Collector(AbstractUser):
     """Usuario de la comunidad. Se llama Collector para no chocar con User."""
 
-    email = models.EmailField("email", unique=True)
-    must_change_password = models.BooleanField(
-        "debe cambiar la contraseña",
-        default=False,
-        help_text="Se marca al importar cuentas antiguas o al resetear una clave.",
-    )
+    email = models.EmailField("email", unique=True, null=True, blank=True)
     show_collection = models.BooleanField(
         "mostrar la colección",
         default=True,

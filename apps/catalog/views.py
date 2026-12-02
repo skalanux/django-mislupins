@@ -61,7 +61,7 @@ class PlanitosView(TemplateView):
             results = (
                 Schematic.objects.filter(description__icontains=query)
                 .select_related("issue")
-                .order_by("issue__number", "description")[:100]
+                .order_by("issue__number", "position", "description")[:100]
             )
         context.update({"q": query, "results": results})
         return context

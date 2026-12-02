@@ -65,11 +65,17 @@ class Comic(models.Model):
         related_name="comics",
         verbose_name="personaje",
     )
-    title = models.CharField("título", max_length=200)
+    title = models.CharField("título", max_length=200, blank=True)
     description = models.TextField("descripción", blank=True)
+    position = models.PositiveSmallIntegerField(
+        "posición",
+        null=True,
+        blank=True,
+        help_text="Orden de publicación dentro del número, preservado del legacy.",
+    )
 
     class Meta:
-        ordering = ["issue__number", "title"]
+        ordering = ["issue__number", "position", "title"]
         verbose_name = "historieta"
         verbose_name_plural = "historietas"
         indexes = [
@@ -90,9 +96,15 @@ class Schematic(models.Model):
         verbose_name="número",
     )
     description = models.CharField("descripción", max_length=250)
+    position = models.PositiveSmallIntegerField(
+        "posición",
+        null=True,
+        blank=True,
+        help_text="Orden de publicación dentro del número, preservado del legacy.",
+    )
 
     class Meta:
-        ordering = ["issue__number", "description"]
+        ordering = ["issue__number", "position", "description"]
         verbose_name = "planito"
         verbose_name_plural = "planitos"
         indexes = [

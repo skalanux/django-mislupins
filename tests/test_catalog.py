@@ -58,3 +58,27 @@ def test_issue_list(client, catalog):
     response = client.get(reverse("catalog:issue_list"))
     assert response.status_code == 200
     assert "Número" in response.content.decode()
+
+
+def test_issue_detail_shows_fallback_for_blank_comic_title(client, db):
+    issue = Issue.objects.create(number=2)
+    character = Character.objects.create(name="Lúpin")
+    Comic.objects.create(issue=issue, character=character, title="", position=1)
+
+    response = client.get(reverse("catalog:issue_detail", args=[issue.number]))
+    assert "(sin título)" in response.content.decode()
+
+
+def test_issue_detail_orders_comics_by_position(client, db):
+    issue = Issue.objects.create(number=3)
+    character = Character.objects.create(name="Lúpin")
+    Comic.objects.create(
+        issue=issue, character=character, title="Segunda", position=2
+    )
+    Comic.objects.create(
+        issue=issue, character=character, title="Primera", position=1
+    )
+
+    response = client.get(reverse("catalog:issue_detail", args=[issue.number]))
+    content = response.content.decode()
+    assert content.index("Primera") < content.index("Segunda")

@@ -33,7 +33,7 @@ class CharacterAdmin(admin.ModelAdmin):
 
 @admin.register(Comic)
 class ComicAdmin(admin.ModelAdmin):
-    list_display = ("title", "character", "issue")
+    list_display = ("title", "position", "character", "issue")
     list_filter = ("character",)
     search_fields = ("title", "character__name", "issue__number")
     list_select_related = ("issue", "character")
@@ -42,7 +42,7 @@ class ComicAdmin(admin.ModelAdmin):
 
 @admin.register(Schematic)
 class SchematicAdmin(admin.ModelAdmin):
-    list_display = ("description", "issue")
+    list_display = ("description", "position", "issue")
     search_fields = ("description", "issue__number")
     list_select_related = ("issue",)
     autocomplete_fields = ("issue",)

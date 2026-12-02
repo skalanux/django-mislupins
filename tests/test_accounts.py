@@ -39,6 +39,14 @@ def test_inactive_user_cannot_login(client):
 
 
 @pytest.mark.django_db
+def test_collector_email_can_be_null():
+    user = Collector.objects.create(username="sinemail", email=None)
+    user.set_unusable_password()
+    user.save()
+    assert user.email is None
+
+
+@pytest.mark.django_db
 def test_active_user_can_login(client):
     Collector.objects.create_user(
         username="activo",

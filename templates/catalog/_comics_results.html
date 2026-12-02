@@ -5,7 +5,7 @@
       {% for comic in results %}
         <li class="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <p class="font-semibold text-stone-900">{{ comic.title }}</p>
+            <p class="font-semibold text-stone-900">{{ comic.title|default:"(sin título)" }}</p>
             <p class="text-sm text-stone-500">{{ comic.character.name }}{% if comic.description %} · {{ comic.description }}{% endif %}</p>
           </div>
           <a class="btn btn-secondary" href="{% url 'catalog:issue_detail' comic.issue.number %}">

@@ -12,6 +12,11 @@ staticfiles/
 media/
 data/legacy/
 
+# Tapas legacy: se copian con import_legacy, no se versionan
+static/covers/*.gif
+!static/covers/205.gif
+!static/covers/sintapa.gif
+
 # Entorno
 .env
 .env.*
