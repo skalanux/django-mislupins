@@ -1,0 +1,93 @@
+{% load static %}
+<div class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">Número</p>
+      <h2 class="text-3xl font-black text-stone-900">{{ panel.issue.number }}</h2>
+    </div>
+    <span class="rounded-full px-3 py-1 text-xs font-bold {% if panel.item.state == 'owned' %}bg-ml-owned/10 text-ml-owned{% elif panel.item.state == 'duplicated' %}bg-ml-duplicated/10 text-ml-duplicated{% else %}bg-ml-missing/10 text-ml-missing{% endif %}">
+      {% if panel.item.state == 'owned' %}Existente{% elif panel.item.state == 'duplicated' %}Repetida{% else %}Faltante{% endif %}
+    </span>
+  </div>
+
+  <div class="mt-4 grid grid-cols-[96px_1fr] gap-4">
+    <img
+      src="{% static panel.issue.cover_static %}"
+      alt="Tapa del número {{ panel.issue.number }}"
+      class="h-auto w-24 rounded-lg border border-stone-200"
+      onerror="this.onerror=null;this.src='{% static 'covers/sintapa.gif' %}'"
+    >
+    <div class="text-sm text-stone-500">
+      <p>Publicación: <span class="font-semibold text-stone-700">{% if panel.issue.publication_date %}{{ panel.issue.publication_date|date:"j/m/Y" }}{% else %}Sin fecha{% endif %}</span></p>
+      <p class="mt-1">Planitos: <span class="font-semibold text-stone-700">{{ panel.schematics|length }}</span></p>
+      <p class="mt-1">Historietas: <span class="font-semibold text-stone-700">{{ panel.comics|length }}</span></p>
+    </div>
+  </div>
+
+  <form
+    method="post"
+    action="{% url 'collection:toggle' panel.issue.number %}"
+    hx-post="{% url 'collection:toggle' panel.issue.number %}"
+    hx-target="#collection-detail"
+    hx-swap="innerHTML"
+    class="mt-4"
+  >
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary w-full">
+      {% if not panel.item %}Marcar como existente{% elif panel.item.state == 'owned' %}Marcar como repetida{% else %}Marcar como faltante{% endif %}
+    </button>
+  </form>
+  <p class="mt-2 text-center text-[10px] text-stone-400">El estado se guarda al instante.</p>
+
+  <section class="mt-5 border-t border-stone-100 pt-4">
+    <h3 class="text-xs font-bold uppercase tracking-wide text-stone-400">Planitos y notas</h3>
+    {% if panel.schematics %}
+      <ul class="mt-2 max-h-40 space-y-1 overflow-y-auto pr-1 text-sm text-stone-700">
+        {% for schematic in panel.schematics %}
+          <li class="rounded bg-stone-50 px-2 py-1">{{ schematic.description }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-stone-500">Sin planitos cargados.</p>
+    {% endif %}
+  </section>
+
+  <section class="mt-4 border-t border-stone-100 pt-4">
+    <h3 class="text-xs font-bold uppercase tracking-wide text-stone-400">Historietas</h3>
+    {% if panel.comics %}
+      <ul class="mt-2 max-h-44 space-y-2 overflow-y-auto pr-1 text-sm">
+        {% for comic in panel.comics %}
+          <li>
+            <p class="font-semibold text-stone-800">{{ comic.title|default:"(sin título)" }}</p>
+            <p class="text-xs text-stone-500">{{ comic.character.name }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-stone-500">Sin historietas cargadas.</p>
+    {% endif %}
+  </section>
+
+  <div class="mt-4 grid gap-3 border-t border-stone-100 pt-4 text-sm sm:grid-cols-2">
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wide text-stone-400">La tienen repetida</h3>
+      {% if panel.owners %}
+        <p class="mt-1 text-stone-700">{{ panel.owners|join:", " }}</p>
+      {% else %}
+        <p class="mt-1 text-stone-400">Nadie todavía.</p>
+      {% endif %}
+    </div>
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wide text-stone-400">Les falta</h3>
+      {% if panel.seekers %}
+        <p class="mt-1 text-stone-700">{{ panel.seekers|join:", " }}</p>
+      {% else %}
+        <p class="mt-1 text-stone-400">Nadie pendiente.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <a href="{% url 'catalog:issue_detail' panel.issue.number %}" class="mt-4 inline-block text-xs font-semibold text-ml-red hover:underline">
+    Ver ficha completa del número {{ panel.issue.number }} →
+  </a>
+</div>

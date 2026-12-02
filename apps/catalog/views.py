@@ -1,12 +1,8 @@
-from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import DetailView, ListView, TemplateView
 
-from apps.collection.models import CollectionItem
-
 from .models import Character, Comic, Issue, Schematic
-
-Collector = get_user_model()
+from .services import get_issue_detail_context
 
 
 class IssueListView(ListView):
@@ -25,35 +21,7 @@ class IssueDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        issue = self.object
-        held_states = [CollectionItem.State.OWNED, CollectionItem.State.DUPLICATED]
-        context["comics"] = issue.comics.select_related("character")
-        context["schematics"] = issue.schematics.all()
-        context["can_view_collections"] = self.request.user.is_authenticated
-        if self.request.user.is_authenticated:
-            visible_collectors = Collector.objects.filter(
-                is_active=True,
-                show_collection=True,
-            )
-            context["owners"] = (
-                visible_collectors.filter(
-                    collection_items__issue=issue,
-                    collection_items__state=CollectionItem.State.DUPLICATED,
-                )
-                .distinct()
-                .order_by("username")
-            )
-            context["seekers"] = (
-                visible_collectors.exclude(
-                    collection_items__issue=issue,
-                    collection_items__state__in=held_states,
-                )
-                .distinct()
-                .order_by("username")
-            )
-        else:
-            context["owners"] = Collector.objects.none()
-            context["seekers"] = Collector.objects.none()
+        context.update(get_issue_detail_context(self.request.user, self.object))
         return context
 
 

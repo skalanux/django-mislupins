@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from apps.catalog.models import Character, Comic, Issue, Schematic
+from apps.catalog.services import get_issue_detail_context
 from apps.collection.models import CollectionItem
 
 Collector = get_user_model()
@@ -133,3 +134,21 @@ def test_issue_detail_filters_hidden_collections(client):
     content = response.content.decode()
     assert "visible" in content
     assert "oculto" not in content
+
+
+@pytest.mark.django_db
+def test_issue_detail_context_excludes_viewer_from_collection_lists():
+    issue = Issue.objects.create(number=6)
+    viewer = Collector.objects.create_user(
+        username="viewer", email="viewer@example.com", password="secret1234"
+    )
+    CollectionItem.objects.create(
+        collector=viewer,
+        issue=issue,
+        state=CollectionItem.State.DUPLICATED,
+    )
+
+    context = get_issue_detail_context(viewer, issue)
+
+    assert viewer not in context["owners"]
+    assert viewer not in context["seekers"]

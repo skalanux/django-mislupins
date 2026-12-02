@@ -62,6 +62,24 @@ def test_collection_page(client, collector, issue):
     assert f'id="issue-{issue.number}"' in response.content.decode()
 
 
+def test_panel_returns_detail_partial(client, collector, issue):
+    client.force_login(collector)
+    response = client.get(
+        reverse("collection:panel", args=[issue.number]),
+        HTTP_HX_REQUEST="true",
+    )
+    content = response.content.decode()
+    assert response.status_code == 200
+    assert "Planitos y notas" in content
+    assert "<html" not in content.lower()
+
+
+def test_panel_requires_login(client, issue):
+    response = client.get(reverse("collection:panel", args=[issue.number]))
+    assert response.status_code == 302
+    assert reverse("accounts:login") in response.url
+
+
 def test_toggle_cycle(client, collector, issue):
     client.force_login(collector)
     url = reverse("collection:toggle", args=[issue.number])

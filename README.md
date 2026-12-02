@@ -14,7 +14,7 @@ Base funcional en construcción:
 - Tailwind CSS 4 con build propio (sin CDN).
 - PostgreSQL 17 en Docker.
 - Usuario custom `Collector`, registro con aprobación y reset de contraseña.
-- Colección con grilla histórica 1966–2007, estados y estadísticas.
+- Colección con matriz histórica 1966–2007, panel de detalle y estadísticas.
 - Catálogo de 499 números con tapas, planitos e historietas (datos demo).
 - Admin de Django para aprobar usuarios y editar el catálogo.
 - Comando `import_legacy` idempotente, con dry-run, para migrar la base MySQL original.
@@ -169,7 +169,7 @@ Las principales están documentadas en [`docs/adr/`](docs/adr/):
 make test
 ```
 
-26 tests cubren health, home, catálogo, búsquedas HTMX, privacidad de colecciones, registro, login, encoding legacy y el ciclo completo del toggle de colección.
+29 tests cubren health, home, catálogo, búsquedas HTMX, privacidad de colecciones, registro, login, encoding legacy, panel de detalle y el ciclo completo del toggle de colección.
 
 ## Licencia
 
