@@ -232,6 +232,28 @@ Guardar una copia fuera del servidor (S3, Backblaze, otra máquina). Probar la r
 
 ## 10. Troubleshooting
 
+### Mi colección devuelve 500
+
+Si el traceback de `web` dice `Missing staticfiles manifest entry for 'covers/...'`, faltan tapas o no se corrió `collectstatic` después de restaurarlas:
+
+```sh
+docker compose -f compose.prod.yml exec web sh -c \
+  'ls /app/static/covers | wc -l; ls /app/staticfiles/covers | wc -l'
+```
+
+Deberían ser **422** en ambos casos. Si no:
+
+```sh
+cd /etc/dokploy/compose/<app>/code
+tar xzf /tmp/covers.tar.gz -C ../files/covers
+docker compose -f compose.prod.yml exec web \
+  uv run --no-sync python manage.py collectstatic --noinput
+```
+
+La app ya tiene un fallback a `static/img/sintapa.gif` si una tapa falta en el manifest, así que una tapa suelta no debería tirar 500. Si el traceback es de base de datos, revisar migraciones y conteos del restore.
+
+El aviso de Gunicorn `WSGI app sent body bytes on a no-body response (method=HEAD status=404)` es benigno: un `HEAD` recibió un 404 (por ejemplo, una tapa faltante o un `favicon`). No causa el 500; sirve para encontrar la ruta que está faltando.
+
 ### No se genera el certificado
 
 No hace falta nginx: Dokploy/Traefik maneja el certificado. Revisar en este orden:

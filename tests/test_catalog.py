@@ -4,6 +4,7 @@ from django.urls import reverse
 
 from apps.catalog.models import Character, Comic, Issue, Schematic
 from apps.catalog.services import get_issue_detail_context
+from apps.catalog.templatetags import cover_tags
 from apps.collection.models import CollectionItem
 
 Collector = get_user_model()
@@ -134,6 +135,20 @@ def test_issue_detail_filters_hidden_collections(client):
     content = response.content.decode()
     assert "visible" in content
     assert "oculto" not in content
+
+
+def test_issue_cover_url_falls_back_when_manifest_entry_is_missing(
+    monkeypatch, issue
+):
+    issue.cover_filename = "1.gif"
+
+    def fake_static(path):
+        if path == "covers/1.gif":
+            raise ValueError("missing manifest entry")
+        return f"/static/{path}"
+
+    monkeypatch.setattr(cover_tags, "static", fake_static)
+    assert cover_tags.issue_cover_url(issue) == "/static/img/sintapa.gif"
 
 
 @pytest.mark.django_db

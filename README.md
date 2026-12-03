@@ -179,7 +179,7 @@ Las principales están documentadas en [`docs/adr/`](docs/adr/):
 make test
 ```
 
-29 tests cubren health, home, catálogo, búsquedas HTMX, privacidad de colecciones, registro, login, encoding legacy, panel de detalle y el ciclo completo del toggle de colección.
+30 tests cubren health, home, catálogo, búsquedas HTMX, privacidad de colecciones, registro, login, encoding legacy, fallback de tapas, panel de detalle y el ciclo completo del toggle de colección.
 
 ## Licencia
 

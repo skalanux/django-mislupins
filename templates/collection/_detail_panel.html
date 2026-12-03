@@ -1,4 +1,4 @@
-{% load static %}
+{% load static cover_tags %}
 <div class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
   <div class="flex items-start justify-between gap-3">
     <div>
@@ -12,10 +12,10 @@
 
   <div class="mt-4 grid grid-cols-[96px_1fr] gap-4">
     <img
-      src="{% static panel.issue.cover_static %}"
+      src="{% issue_cover_url panel.issue %}"
       alt="Tapa del número {{ panel.issue.number }}"
       class="h-auto w-24 rounded-lg border border-stone-200"
-      onerror="this.onerror=null;this.src='{% static 'covers/sintapa.gif' %}'"
+      onerror="this.onerror=null;this.src='{% static 'img/sintapa.gif' %}'"
     >
     <div class="text-sm text-stone-500">
       <p>Publicación: <span class="font-semibold text-stone-700">{% if panel.issue.publication_date %}{{ panel.issue.publication_date|date:"j/m/Y" }}{% else %}Sin fecha{% endif %}</span></p>
