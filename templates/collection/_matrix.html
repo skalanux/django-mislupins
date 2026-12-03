@@ -1,14 +1,13 @@
-<div class="h-fit overflow-x-auto rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-  <div class="mx-auto w-max min-w-[26rem]">
+<div class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
+  <div class="mx-auto w-full max-w-[480px]">
     {% for year in years %}
       {% if year.year == 1966 %}
-        <div class="mb-4">
-          <div class="mb-2 flex items-baseline gap-3">
-            <span class="w-14 text-right text-[10px] font-bold text-stone-500">1966</span>
-            <span class="text-[10px] text-stone-400">{{ year.cells|length }} números · primer año</span>
+        <div class="mb-4 rounded-lg border border-stone-100 bg-stone-50 p-2 sm:p-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+            <span class="text-[10px] font-bold text-stone-500">1966</span>
+            <span class="text-[9px] text-stone-400">15 números · sin grilla mensual</span>
           </div>
-          <div class="grid items-center gap-1" style="grid-template-columns: 3.5rem repeat({{ year.columns }}, 2rem);">
-            <span></span>
+          <div class="mt-2 grid gap-1" style="grid-template-columns: repeat(15, minmax(0, 1fr));">
             {% for cell in year.cells %}
               {% if cell %}
                 {% include "collection/_cell.html" with issue=cell.issue item=cell.item %}
@@ -21,7 +20,7 @@
       {% endif %}
     {% endfor %}
 
-    <div class="grid items-center gap-1 border-b border-stone-100 pb-2 text-[9px] font-bold uppercase tracking-wide text-stone-400" style="grid-template-columns: 3.5rem repeat(12, 2rem);">
+    <div class="grid items-center gap-1 border-b border-stone-100 pb-2 text-[9px] font-bold uppercase tracking-wide text-stone-400" style="grid-template-columns: 2.75rem repeat(12, minmax(0, 1fr));">
       <span></span>
       <span class="text-center">Ene</span>
       <span class="text-center">Feb</span>
@@ -39,7 +38,7 @@
 
     {% for year in years %}
       {% if year.year != 1966 %}
-        <div class="mt-1 grid items-center gap-1" style="grid-template-columns: 3.5rem repeat(12, 2rem);">
+        <div class="mt-1 grid items-center gap-1" style="grid-template-columns: 2.75rem repeat(12, minmax(0, 1fr));">
           <span class="text-right text-[10px] font-bold text-stone-500">{{ year.year }}</span>
           {% for cell in year.cells %}
             {% if cell %}
