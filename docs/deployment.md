@@ -27,11 +27,14 @@ Los backups y las tapas **no se versionan** en Git.
 
 ## 1. Preparar el servidor
 
-En el servidor de Dokploy:
+En el servidor de Dokploy, entrar al directorio donde Dokploy guarda el compose (la ruta exacta la muestra la app; suele ser `/etc/dokploy/compose/<app>/code`):
 
 ```sh
-sudo mkdir -p /opt/mislupins/covers /opt/mislupins/backups
+cd /etc/dokploy/compose/<app>/code
+mkdir -p ../files/covers ../files/backups
 ```
+
+Dokploy conserva `../files` entre deployments. **No uses rutas absolutas** para el bind mount de tapas: se limpian al redeployar.
 
 Subir las tapas y el dump:
 
@@ -44,9 +47,10 @@ Extraer las tapas:
 
 ```sh
 ssh usuario@servidor
-sudo tar xzf /tmp/covers.tar.gz -C /opt/mislupins/covers
-sudo chmod -R a+rX /opt/mislupins/covers
-sudo mv /tmp/mislupins_legacy-data.dump /opt/mislupins/backups/
+cd /etc/dokploy/compose/<app>/code
+tar xzf /tmp/covers.tar.gz -C ../files/covers
+chmod -R a+rX ../files/covers
+mv /tmp/mislupins_legacy-data.dump ../files/backups/
 ```
 
 ## 2. Crear la aplicación en Dokploy
@@ -57,12 +61,16 @@ sudo mv /tmp/mislupins_legacy-data.dump /opt/mislupins/backups/
 4. Compose path: `compose.prod.yml`.
 5. Cargar las variables de `.env.production.example` en la pestaña Environment, con valores reales:
    - `DJANGO_SECRET_KEY`
-   - `DJANGO_ALLOWED_HOSTS=tu-dominio.com,127.0.0.1`
+   - `DJANGO_ALLOWED_HOSTS=tu-dominio.com` (el compose agrega `127.0.0.1` para el healthcheck)
    - `CSRF_TRUSTED_ORIGINS=https://tu-dominio.com`
    - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (URL-safe)
-   - `COVERS_PATH=/opt/mislupins/covers`
+   - `COVERS_PATH=../files/covers`
    - variables SMTP
-6. Agregar un dominio al servicio `web`, puerto `8000`, con HTTPS.
+6. Agregar un dominio al servicio `web`, puerto `8000`, con HTTPS. Hacerlo **después** de que el DNS apunte al servidor.
+7. Usar **Preview Compose** en Dokploy y verificar que aparezcan:
+   - labels `traefik.*`
+   - la red `dokploy-network` en `web`
+8. Redeployar después de agregar o cambiar el dominio. En Compose, Dokploy usa labels de Traefik y los cambios de dominio no se aplican hasta el redeploy.
 
 ## 3. Primer deploy
 
@@ -88,7 +96,7 @@ El dump recomendado es **data-only** y se restaura **después** de que las migra
 Desde el directorio del compose en el servidor (o la terminal de Dokploy):
 
 ```sh
-cat /opt/mislupins/backups/mislupins_legacy-data.dump | \
+cat ../files/backups/mislupins_legacy-data.dump | \
   docker compose -f compose.prod.yml exec -T db sh -c \
   'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
     --data-only --no-owner --no-privileges --disable-triggers'
@@ -123,7 +131,7 @@ docker compose -f compose.prod.yml stop web
 docker compose -f compose.prod.yml exec -T db sh -c \
   'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
     --no-owner --no-privileges --clean --if-exists' \
-  < /opt/mislupins/backups/mislupins_legacy-full.dump
+  < ../files/backups/mislupins_legacy-full.dump
 docker compose -f compose.prod.yml start web
 ```
 
@@ -134,7 +142,7 @@ Probar primero en una base de staging. El dump data-only es la vía recomendada 
 El compose monta:
 
 ```text
-${COVERS_PATH:-./static/covers} → /app/static/covers (ro)
+${COVERS_PATH:-../files/covers} → /app/static/covers (ro)
 ```
 
 Si las tapas se extrajeron después del arranque:
@@ -209,28 +217,54 @@ Manual:
 
 ```sh
 COMPOSE_FILE=compose.prod.yml \
-BACKUP_DIR=/opt/mislupins/backups \
-COVERS_PATH=/opt/mislupins/covers \
+BACKUP_DIR=../files/backups \
+COVERS_PATH=../files/covers \
 ./scripts/backup.sh
 ```
 
 Cron sugerido:
 
 ```cron
-0 3 * * * cd /opt/mislupins/app && COMPOSE_FILE=compose.prod.yml BACKUP_DIR=/opt/mislupins/backups COVERS_PATH=/opt/mislupins/covers ./scripts/backup.sh >> /var/log/mislupins-backup.log 2>&1
+0 3 * * * cd /etc/dokploy/compose/<app>/code && COMPOSE_FILE=compose.prod.yml BACKUP_DIR=../files/backups COVERS_PATH=../files/covers ./scripts/backup.sh >> /var/log/mislupins-backup.log 2>&1
 ```
 
 Guardar una copia fuera del servidor (S3, Backblaze, otra máquina). Probar la restauración al menos una vez.
 
 ## 10. Troubleshooting
 
+### No se genera el certificado
+
+No hace falta nginx: Dokploy/Traefik maneja el certificado. Revisar en este orden:
+
+1. **DNS primero**: `dig +short tu-dominio.com` tiene que devolver la IP del servidor. Si agregaste el dominio en Dokploy antes del DNS, borralo y recrealo, o reiniciá Traefik.
+2. **Dominio en el servicio correcto**: servicio `web`, puerto `8000`, HTTPS activo. Después de cualquier cambio de dominio, redeployá.
+3. **Puertos 80/443**: deben estar libres y abiertos en el firewall. Si hay otro Nginx/Apache en el host ocupando 80/443, Traefik no puede completar el challenge.
+4. **Logs de Traefik**:
+   ```sh
+   docker logs dokploy-traefik 2>&1 | grep -i -E 'acme|certificate|error|domain'
+   ```
+5. **Labels del contenedor**:
+   ```sh
+   docker inspect <container-web> --format '{{json .Config.Labels}}' | grep traefik
+   ```
+   Si no hay labels `traefik.*`, Dokploy no aplicó el dominio: redeployá.
+6. **Red**: el contenedor debe estar en `dokploy-network`:
+   ```sh
+   docker inspect <container-web> --format '{{json .NetworkSettings.Networks}}'
+   ```
+7. **Healthcheck**: si el contenedor está unhealthy, Dokploy no rutea el dominio. El compose agrega `127.0.0.1` a `DJANGO_ALLOWED_HOSTS` para que el healthcheck interno funcione. Si sigue fallando, revisá `docker inspect <container-web> --format '{{json .State.Health}}'`; para aislar el problema, quitá temporalmente el healthcheck del compose y redeployá.
+8. **Cloudflare/proxy**: si el dominio está proxied, probá primero en modo DNS-only. Un proxy con SSL estricto o un redirect previo puede romper el HTTP-01 challenge.
+9. **CAA/DNSSEC**: verificá que no haya un registro CAA que bloquee Let's Encrypt.
+
+El `SECURE_SSL_REDIRECT` de Django no bloquea el challenge de Traefik; el healthcheck interno está exento en `/health/`.
+
 | Síntoma | Causa / solución |
 |---|---|
-| `DisallowedHost` | Agregar el dominio y `127.0.0.1` a `DJANGO_ALLOWED_HOSTS`. |
+| `DisallowedHost` | Agregar el dominio a `DJANGO_ALLOWED_HOSTS` (el compose agrega `127.0.0.1`). |
 | `CSRF verification failed` | `CSRF_TRUSTED_ORIGINS=https://tu-dominio.com`. |
 | Healthcheck falla con 301 | `SECURE_SSL_REDIRECT` redirige el healthcheck; la app ya tiene `SECURE_REDIRECT_EXEMPT` para `/health/`. |
 | 502 Bad Gateway | Ver `docker compose logs web`; revisar DB y migraciones. |
-| Imágenes 404 | `COVERS_PATH` vacío o mal montado; revisar y correr `collectstatic`. |
+| Imágenes 404 | `COVERS_PATH` vacío o mal montado; revisar `../files/covers` y correr `collectstatic`. |
 | `password authentication failed` para la DB | La contraseña debe ser URL-safe; revisar `POSTGRES_PASSWORD` y `DATABASE_URL`. |
 | Emails no salen | Revisar SMTP; probar reset de contraseña y logs. |
 | `pg_restore` con errores | Restaurar en staging; usar data-only después de migrar; `--disable-triggers`. |
